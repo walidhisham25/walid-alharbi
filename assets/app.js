@@ -1,115 +1,76 @@
-window.appReady = true;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-// Run a callback only while an element is on screen.
 const whileSeen = (el, fn, t = .25) => new IntersectionObserver(e => fn(e[0].isIntersecting), { threshold: t }).observe(el);
+const press = (bs, on) => bs.forEach(b => b.setAttribute('aria-pressed', b === on));
+requestAnimationFrame(() => root.classList.add('go')); setTimeout(() => root.classList.add('go'), 300);
 
-/* Intro: the red dot counts in, then lands as the unread badge on the phone */
-async function intro() {
-  const load = $('.load'), fly = $('#fly'), n = $('.load b'), hi = $('.load p');
-  if (!root.classList.contains('intro')) { load.remove(); fly.remove(); return; }
-  try { sessionStorage.seen = 1; } catch (e) {}
-  const words = ['Hello', 'Merhaba', 'مرحبا', 'Hallo'], t0 = performance.now(), D = 1300, y = innerHeight * .5;
-  await new Promise(done => (function f(t) {
-    const p = Math.min(1, Math.max(0, (t - t0) / D)), e = 1 - (1 - p) ** 2;
-    n.textContent = Math.round(e * 100); hi.textContent = words[Math.min(3, p * 4 | 0)];
-    fly.style.transform = `translate(${24 + e * (innerWidth * .62 - 24)}px,${y - Math.abs(Math.sin(p * 9)) * 90 * (1 - p)}px)`;
-    p < 1 ? requestAnimationFrame(f) : done();
-  })(t0));
-  setTimeout(done, 1500);
-  root.classList.add('go'); load.classList.add('out');
-  const b = $('#badge').getBoundingClientRect(), from = fly.style.transform;
-  const a = fly.animate([{ transform: from }, { transform: `translate(${b.x}px,${b.y}px) scale(${b.width / 44})` }], { duration: 850, delay: 150, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
-  function done() { fly.remove(); load.remove(); }
-  await a.finished; done();
-}
+/* Hero: strands of conversation. They bend away from the pointer; one of them is the patient. */
+{ const c = $('#bg'), x = c.getContext('2d'), h = $('.hero'); let W, H, on = true, mx = -1e4, my = 0, px = -1e4, py = 0;
+  const size = () => { const r = Math.min(2, devicePixelRatio); W = h.clientWidth; H = h.clientHeight; c.width = W * r; c.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); };
+  const N = 26, yAt = (i, X, t) => { const k = i / (N - 1), u = X / W; let y = H * (.1 + k * .86) + Math.sin(u * 5 + t * .35 + i * .42) * H * .055 * (1 - Math.abs(k - .5)) + Math.sin(u * 11 - t * .5 + i * .9) * 7; const dx = X - px, dy = y - py, d = Math.hypot(dx, dy); if (d < 190) y += (dy < 0 ? -1 : 1) * (1 - d / 190) ** 2 * 58; return y; };
+  function draw(ms) { const t = ms / 1000; px += (mx - px) * .12; py += (my - py) * .12; x.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) { const me = i === 10; x.beginPath(); for (let X = -10; X <= W + 14; X += 14) { const y = yAt(i, X, t); X < 0 ? x.moveTo(X, y) : x.lineTo(X, y); }
+      x.strokeStyle = me ? '#FFB52E' : `rgba(156,195,245,${.07 + .13 * Math.sin(i / (N - 1) * Math.PI)})`; x.lineWidth = me ? 3 : 1.2; x.stroke();
+      if (me || i % 3 === 2) { const X = ((t * (26 + i * 2) + i * 217) % (W + 80)) - 40; x.fillStyle = me ? '#FFB52E' : 'rgba(234,241,250,.75)'; x.beginPath(); x.arc(X, yAt(i, X, t), me ? 9 : 3.2, 0, 7); x.fill(); } } }
+  size(); draw(4000); (function tick(t) { if (on && !still) draw(t + 4000); requestAnimationFrame(tick); })(0);
+  addEventListener('resize', () => { size(); if (still) draw(4000); }); whileSeen(h, v => on = v, 0);
+  h.addEventListener('pointermove', e => { if (px < -5e3) { px = e.clientX; py = e.clientY + scrollY; } mx = e.clientX; my = e.clientY + scrollY; }); h.addEventListener('pointerleave', () => { mx = px = -1e4; }); }
 
-/* Demo chat */
-const talk = {
-  ar: [['in', 'مرحبا، كم تكلفة زراعة الأسنان؟'], ['out', 'أهلاً بك. هل لديك صورة أشعة حديثة؟'], ['in', 'نعم، سأرسلها الآن'], ['out', 'ممتاز. حجزت لك استشارة مجانية غداً الساعة 11.'], ['sys', 'Saved to CRM, language: Arabic']],
-  tr: [['in', 'Merhaba, implant fiyatı nedir?'], ['out', 'Merhaba! Güncel bir röntgeniniz var mı?'], ['in', 'Evet, şimdi gönderiyorum'], ['out', 'Harika. Yarın 11.00 için ücretsiz görüşmenizi ayırdım.'], ['sys', 'Saved to CRM, language: Turkish']],
-  en: [['in', 'Hi, how much are implants?'], ['out', 'Hello! Do you have a recent X-ray?'], ['in', 'Yes, sending it now'], ['out', 'Great. I booked your free consultation for 11:00 tomorrow.'], ['sys', 'Saved to CRM, language: English']],
-  de: [['in', 'Hallo, was kosten Implantate?'], ['out', 'Guten Tag! Haben Sie ein aktuelles Röntgenbild?'], ['in', 'Ja, ich schicke es jetzt'], ['out', 'Sehr gut. Ihre kostenlose Beratung ist morgen um 11 Uhr.'], ['sys', 'Saved to CRM, language: German']],
-};
-const chat = $('#chat'), badge = $('#badge'); let run = 0;
-const bubble = (k, t, l) => { const d = document.createElement('div'); d.className = 'm ' + k; if (k === 'ty') { d.className = 'm out ty'; d.innerHTML = '<i></i><i></i><i></i>'; } else { d.textContent = t; if (k !== 'sys') { d.lang = l; d.dir = 'auto'; } } chat.append(d); return d; };
-async function play(l, auto) {
-  const me = ++run, ok = () => me === run;
-  $$('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
-  chat.textContent = ''; badge.classList.remove('read');
-  if (still) { talk[l].forEach(m => bubble(m[0], m[1], l)); badge.classList.add('read'); return; }
-  for (const [k, t] of talk[l]) {
-    if (k === 'out') { badge.classList.add('read'); const y = bubble('ty'); await wait(850); y.remove(); if (!ok()) return; }
-    bubble(k, t, l); await wait(k === 'in' ? 900 : 1300); if (!ok()) return;
-  }
-  await wait(3200); while (document.hidden || scrollY > innerHeight) { await wait(1000); if (!ok()) return; }
-  if (ok() && auto) { const ks = Object.keys(talk); play(ks[(ks.indexOf(l) + 1) % ks.length], true); }
-}
-$('#langs').onclick = e => e.target.dataset.l && play(e.target.dataset.l, false);
+/* The thread that runs through the journey */
+const thread = { len: 0 };
+function layThread() { const box = $('.trip').getBoundingClientRect(), nodes = $$('[data-n]').map(n => { const r = n.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, h: r.height }; }); let d;
+  if (innerWidth <= 900) { d = `M23 0V${box.height}`; }
+  else { d = `M${box.width * .72} 0`; let p = { x: box.width * .72, y: 0 }; for (const n of [...nodes, { x: box.width * .5, y: box.height }]) { const m = (p.y + n.y) / 2; d += ` C${p.x} ${m} ${n.x} ${m} ${n.x} ${n.y}`; p = n; } }
+  $$('#thread path').forEach(e => e.setAttribute('d', d)); const l = $('#thread .l'); thread.len = l.getTotalLength(); thread.h = box.height; l.style.strokeDasharray = thread.len; pull(); }
+function pull() { if (!thread.len) return; const l = $('#thread .l'), y = innerHeight * .62 - $('.trip').getBoundingClientRect().top; let a = 0, b = thread.len; if (y <= 0) b = 0; else if (y >= thread.h || still) a = b; else for (let i = 0; i < 16; i++) { const m = (a + b) / 2; l.getPointAtLength(m).y < y ? a = m : b = m; }
+  l.style.strokeDashoffset = thread.len - b; const p = l.getPointAtLength(b), c = $('#thread circle'); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.style.opacity = b > 0 && b < thread.len ? 1 : 0; }
 
-/* Hero: drifting messages that move away from the pointer */
-function field() {
-  const c = $('#bg'), x = c.getContext('2d'), hero = $('.hero'); let W, H, P = [], on = true, mx = -999, my = -999;
-  const size = () => { const r = Math.min(2, devicePixelRatio); W = hero.clientWidth; H = hero.clientHeight; c.width = W * r; c.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); P = Array.from({ length: Math.min(80, W * H / 15000 | 0) }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() ** 3 * 9, a: .16 + Math.random() * .4, vx: .12 + Math.random() * .4, vy: (Math.random() - .5) * .16, red: i % 13 === 0 })); draw(); };
-  function draw() {
-    x.clearRect(0, 0, W, H); x.setLineDash([3, 6]); x.strokeStyle = 'rgba(239,232,222,.3)';
-    for (let i = 0; i < P.length; i++) { const p = P[i]; for (let j = i + 1; j < P.length; j++) { const q = P[j], d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 125) { x.globalAlpha = 1 - d / 125; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); } } }
-    for (const p of P) { x.globalAlpha = p.red ? 1 : p.a; x.fillStyle = p.red ? '#D21624' : '#EFE8DE'; x.beginPath(); x.arc(p.x, p.y, p.red ? 6 : p.r, 0, 7); x.fill(); }
-    x.globalAlpha = 1;
-  }
-  (function tick() { if (on && !still) { for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 150) { p.x += dx / d * (150 - d) * .06; p.y += dy / d * (150 - d) * .06; } p.x += p.vx; p.y += p.vy; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20; } draw(); } requestAnimationFrame(tick); })();
-  size(); let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; size(); } }); whileSeen(hero, v => on = v, 0);
-  const ph = $('.phone>div');
-  hero.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || still) return; mx = e.clientX; my = e.clientY + scrollY; ph.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 18 + 'deg'); ph.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 14 + 'deg'); });
-  hero.addEventListener('pointerleave', () => mx = -999);
-}
+/* Dock: the time follows the story, and night turns to day */
+const marks = $$('[data-t]'), dock = $('#dock');
+function where() { let cur = marks[0]; for (const m of marks) if (m.getBoundingClientRect().top < innerHeight * .55) cur = m;
+  if (dock.dataset.on !== cur.dataset.l) { dock.dataset.on = cur.dataset.l; $('b', dock).textContent = cur.dataset.t; $('span', dock).textContent = cur.dataset.l; }
+  document.body.classList.toggle('day', cur.dataset.sky === 'day'); dock.style.setProperty('--p', scrollY / Math.max(1, root.scrollHeight - innerHeight)); pull(); }
+let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { where(); tk = false; }); } }, { passive: true });
+new ResizeObserver(layThread).observe($('.trip')); addEventListener('load', layThread); layThread(); where();
 
-/* Marquee */
-{ const m = $('#mq'); const k = [...m.children].map(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); return c; }); m.append(...k); }
-
-/* Statement fills in as you read; work cards settle back as the next arrives */
-const say = $('#say'); say.innerHTML = say.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
-const words = $$('span', say), cards = $$('.card'), wide = matchMedia('(min-width:861px)');
-function onScroll() {
-  const r = say.getBoundingClientRect(), p = (innerHeight * .86 - r.top) / (r.height + innerHeight * .22);
-  words.forEach((w, i) => w.classList.toggle('on', still || i / words.length < p));
-  cards.forEach((c, i) => { const n = cards[i + 1]; if (!n || !wide.matches || still) return c.style.scale = ''; const q = 1 - Math.min(1, Math.max(0, (n.getBoundingClientRect().top - 84) / innerHeight)); c.style.scale = 1 - q * .045; });
-}
-let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { onScroll(); tk = false; }); } }, { passive: true }); onScroll();
+/* Chat demo */
+{ const talk = {
+  ar: [['in', 'مرحبا، كم تكلفة زراعة الأسنان؟'], ['out', 'أهلاً نور. هل لديكِ صورة أشعة حديثة؟'], ['in', 'نعم، سأرسلها الآن'], ['out', 'ممتاز. حجزت لكِ استشارة غداً الساعة 11.'], ['sys', 'Passed to the Arabic-speaking team']],
+  tr: [['in', 'Merhaba, implant fiyatı nedir?'], ['out', 'Merhaba Noor! Güncel bir röntgeniniz var mı?'], ['in', 'Evet, şimdi gönderiyorum'], ['out', 'Harika. Yarın 11.00 için görüşmenizi ayırdım.'], ['sys', 'Passed to the Turkish-speaking team']],
+  en: [['in', 'Hi, how much are implants?'], ['out', 'Hello Noor! Do you have a recent X-ray?'], ['in', 'Yes, sending it now'], ['out', 'Great. Your consultation is booked for 11:00 tomorrow.'], ['sys', 'Passed to the English-speaking team']],
+  de: [['in', 'Hallo, was kosten Implantate?'], ['out', 'Guten Tag, Noor! Haben Sie ein aktuelles Röntgenbild?'], ['in', 'Ja, ich schicke es jetzt'], ['out', 'Sehr gut. Ihre Beratung ist morgen um 11 Uhr gebucht.'], ['sys', 'Passed to the German-speaking team']] };
+  const chat = $('#chat'), bs = $$('#langs button'); let run = 0, begun = false;
+  const add = (k, t, l) => { const d = document.createElement('div'); d.className = 'm ' + k; if (k === 'out ty') d.innerHTML = '<i></i><i></i><i></i>'; else { d.textContent = t; if (k !== 'sys') { d.lang = l; d.dir = 'auto'; } } chat.append(d); return d; };
+  async function play(l) { const me = ++run; press(bs, bs.find(b => b.dataset.l === l)); chat.textContent = ''; for (const [k, t] of talk[l]) { if (k === 'out' && !still) { const y = add('out ty'); await wait(800); y.remove(); if (me !== run) return; } add(k, t, l); if (!still) await wait(k === 'in' ? 800 : 1100); if (me !== run) return; } }
+  bs.forEach(b => b.onclick = () => { begun = true; play(b.dataset.l); }); whileSeen(chat, v => { if (v && !begun) { begun = true; play('ar'); } }, .3); }
 
 /* Sync demo */
-{ const box = $('#sync'), pk = $('#pk'), sides = $$('.sys', box); let busy = 0;
-  const set = (s, i) => $$('button', s).forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-  sides.forEach(s => set(s, 1));
-  async function change(side, i) { const me = ++busy, o = sides[1 - side], a = $$('button', sides[side])[i], b = $$('button', o)[i]; set(sides[side], i);
-    if (!still) { const R = box.getBoundingClientRect(), k = R.width / box.offsetWidth, A = a.getBoundingClientRect(), y = (A.y - R.y) / k + 14, xa = side ? (A.x - R.x) / k - 20 : (A.right - R.x) / k + 2, B = b.getBoundingClientRect(), xb = side ? (B.right - R.x) / k + 2 : (B.x - R.x) / k - 20;
-      await pk.animate([{ transform: `translate(${xa}px,${y}px)`, opacity: 1 }, { transform: `translate(${xb}px,${y}px)`, opacity: 1 }], { duration: 480, easing: 'ease-in-out' }).finished; }
-    if (me === busy) set(o, i); }
-  let touched = false, seen = false, i = 1; sides.forEach((s, k) => $$('button', s).forEach((b, j) => b.onclick = () => { touched = true; change(k, j); }));
-  whileSeen(box, v => seen = v); if (!still) setInterval(() => { if (seen && !touched && !document.hidden) { i = (i + 1) % 4; change(i % 2, i); } }, 2200); }
+{ const box = $('#sync'), pk = $('#pk'), sides = $$('.sys', box); let busy = 0, touched = false, seen = false, i = 1;
+  const set = (s, n) => press($$('button', s), $$('button', s)[n]); sides.forEach(s => set(s, 1));
+  async function change(k, n) { const me = ++busy, o = sides[1 - k]; set(sides[k], n); if (!still) { const R = box.getBoundingClientRect(), A = $$('button', sides[k])[n].getBoundingClientRect(), B = $$('button', o)[n].getBoundingClientRect(), y = A.y - R.y + A.height / 2 - 8, a = k ? A.x - R.x - 16 : A.right - R.x, b = k ? B.right - R.x : B.x - R.x - 16; await pk.animate([{ transform: `translate(${a}px,${y}px)`, opacity: 1 }, { transform: `translate(${b}px,${y}px)`, opacity: 1 }], { duration: 450, easing: 'ease-in-out' }).finished; } if (me === busy) set(o, n); }
+  sides.forEach((s, k) => $$('button', s).forEach((b, n) => b.onclick = () => { touched = true; change(k, n); })); whileSeen(box, v => seen = v);
+  if (!still) setInterval(() => { if (seen && !touched && !document.hidden) { i = (i + 1) % 4; change(i % 2, i); } }, 2200); }
 
-/* Migration: scatter to grid */
-{ const c = $('#mig'), x = c.getContext('2d'), N = 530; let W, H, P, t0 = 0, on = false;
-  const size = () => { const r = Math.min(2, devicePixelRatio); W = c.clientWidth; H = c.clientHeight; c.width = W * r; c.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); const s = Math.sqrt(W * H / N) * .97, cols = Math.floor(W / s); P = Array.from({ length: N }, (_, i) => ({ sx: Math.random() * W, sy: Math.random() * H, gx: (i % cols + .5) * W / cols, gy: ((i / cols | 0) + .5) * H / Math.ceil(N / cols), r: s * .3, q: .5 + Math.random() * 1.1, bad: Math.random() < .22, d: (i % cols) / cols * 900 + Math.random() * 500 })); };
-  function draw(now) { const t = still ? 1e5 : now - t0; x.clearRect(0, 0, W, H);
-    for (const p of P) { const k = Math.min(1, Math.max(0, (t - 500 - p.d) / 1000)), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, w = (1 - e) * 5; x.fillStyle = p.bad && e < .9 ? '#D21624' : '#1664B0'; x.beginPath(); x.arc(p.sx + (p.gx - p.sx) * e + Math.sin(now / 700 + p.d) * w, p.sy + (p.gy - p.sy) * e + Math.cos(now / 800 + p.d) * w, Math.max(1, p.r * (p.q + (1 - p.q) * e)), 0, 7); x.fill(); }
-    if (on && t < 2700) requestAnimationFrame(draw); }
-  const go = () => { P.forEach(p => { p.sx = Math.random() * W; p.sy = Math.random() * H; }); t0 = performance.now(); requestAnimationFrame(draw); };
-  size(); whileSeen(c, v => { const was = on; on = v; if (v && !was) go(); }, .4); $('#again').onclick = go; let w1 = innerWidth; addEventListener('resize', () => { if (innerWidth !== w1) { w1 = innerWidth; size(); t0 = -1e5; draw(performance.now()); } }); }
+/* Migration demo */
+{ const c = $('#mig'), x = c.getContext('2d'), N = 530; let W, H, P, t0 = 0, on = false, q = 0;
+  const size = () => { const r = Math.min(2, devicePixelRatio); W = c.clientWidth; H = c.clientHeight; c.width = W * r; c.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); const cols = Math.round(Math.sqrt(N * W / H)), rows = Math.ceil(N / cols), s = Math.min(W / cols, H / rows); P = Array.from({ length: N }, (_, i) => ({ sx: Math.random() * W, sy: Math.random() * H, gx: (i % cols + .5) * W / cols, gy: ((i / cols | 0) + .5) * H / rows, r: s * .29, q: .5 + Math.random() * 1.2, bad: Math.random() < .24, d: (i % cols) / cols * 900 + Math.random() * 500 })); };
+  function draw(now, id) { if (id !== q) return; const t = still ? 1e5 : now - t0; x.clearRect(0, 0, W, H); for (const p of P) { const k = Math.min(1, Math.max(0, (t - 500 - p.d) / 1000)), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, w = (1 - e) * 5; x.fillStyle = p.bad ? (e < .9 ? '#5B79AB' : '#FFB52E') : (e < .9 ? '#9CC3F5' : '#FFB52E'); x.beginPath(); x.arc(p.sx + (p.gx - p.sx) * e + Math.sin(now / 700 + p.d) * w, p.sy + (p.gy - p.sy) * e + Math.cos(now / 800 + p.d) * w, Math.max(1, p.r * (p.q + (1 - p.q) * e)), 0, 7); x.fill(); } if (on && t < 2800) requestAnimationFrame(n => draw(n, id)); }
+  const go = () => { P.forEach(p => { p.sx = Math.random() * W; p.sy = Math.random() * H; }); t0 = performance.now(); const id = ++q; requestAnimationFrame(n => draw(n, id)); };
+  size(); whileSeen(c, v => { const w = on; on = v; if (v && !w) go(); }, .35); $('#again').onclick = go; let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; size(); t0 = -1e5; draw(performance.now(), ++q); } }); }
 
-/* Small loops, only while visible */
-function loop(el, items, ms, step) { let i = 0, on = false; step(0); if (still) return; whileSeen(el, v => on = v); setInterval(() => { if (on && !document.hidden) { i = (i + 1) % items; step(i); } }, ms); }
-{ const r = $$('#route div'); loop($('#route'), r.length, 1500, i => r.forEach((d, j) => d.classList.toggle('on', i === j)));
-  const p = $$('#pipe li'); loop($('#pipe'), p.length + 1, 1000, i => p.forEach((d, j) => { d.classList.toggle('on', still || j <= i); d.classList.toggle('now', !still && j === i); }));
-  loop($('#br'), 2, 3500, i => $('#br').classList.toggle('alt', !!i));
-  const h = $('#hey span'), g = ['Merhaba', 'مرحبا', 'Hello', 'Hallo']; loop($('#hey'), g.length, 2600, i => { if (h.textContent === g[i]) return; h.classList.add('sw'); setTimeout(() => { h.textContent = g[i]; h.classList.remove('sw'); }, 380); }); }
+/* Planning demo */
+{ const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], items = [[0, '14:20', 'Airport pickup', 'Driver told'], [0, '16:00', 'Hotel check-in', 'Hotel calendar'], [1, '10:00', 'Consultation', 'Doctor told'], [2, '09:00', 'Treatment', 'Clinic calendar'], [5, '11:00', 'Control visit', 'Doctor told'], [6, '18:30', 'Flight home', 'Driver told']], ul = $('#plan'), bs = $$('#arr button');
+  const show = b => { press(bs, b); ul.innerHTML = items.map(([o, t, w, m], i) => `<li class="ch" style="animation-delay:${i * 60}ms"><b>${days[(+b.dataset.d + o) % 7]} ${t}</b><span>${w}</span><em>${m}</em></li>`).join(''); };
+  bs.forEach(b => b.onclick = () => show(b)); show(bs[0]); }
 
-/* On touch screens the service cards turn red as they pass the middle */
-if (matchMedia('(hover:none)').matches) { const o = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('hit', e.isIntersecting)), { rootMargin: '-46% 0px -46% 0px' }); $$('.fan article').forEach(a => o.observe(a)); }
+/* Aftercare demo */
+{ const box = $('#care'), bs = $$('#feel button'), ask = '<p><b>Day 21, automatic check-in</b>Hello Noor, how does your new smile feel today?</p>', out = { bad: ['It still hurts on the left side.', '<b>Nurse alerted now</b>With her treatment, her photos and this chat attached.'], good: ['I feel great, thank you!', '<b>Saved to her record</b>The next check-in is scheduled for day 30.'] };
+  const show = b => { press(bs, b); const [r, a] = out[b.dataset.f]; box.innerHTML = `${ask}<p class="rep">${r}</p><p class="act">${a}</p>`; }; bs.forEach(b => b.onclick = () => show(b)); show(bs[0]); }
+
+/* Admin agent demo */
+{ const box = $('#log'), bs = $$('#ask button'), a = [['Checked 312 open leads in the CRM', '9 have had no reply for more than a day', '6 reassigned to agents who are online now', 'ok:3 need a manager. I sent them to you with the chat history.'], ['Compared phone, email and patient ID', '14 duplicates found', 'Merged 12 and kept every note and owner', 'ok:2 have different names, so I left them for you to decide.'], ['48 new leads, 41 answered', 'Slowest reply was 3 hours, on the French desk', '5 records were missing a country, now filled from the phone code', 'ok:Report sent to the manager at 18:00.']];
+  const show = b => { press(bs, b); box.innerHTML = a[b.dataset.q].map((l, i) => { const k = l.startsWith('ok:'); return `<p class="${k ? 'ok' : ''}" style="animation-delay:${i * 380}ms">${k ? l.slice(3) : l}</p>`; }).join(''); }; bs.forEach(b => b.onclick = () => show(b)); show(bs[0]); }
 
 /* Code tabs */
-{ const t = $$('.tabs button'), pick = b => t.forEach(o => { const s = o === b; o.setAttribute('aria-selected', s); o.tabIndex = s ? 0 : -1; $('#' + o.getAttribute('aria-controls')).hidden = !s; });
-  t.forEach((b, i) => { b.onclick = () => pick(b); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = t[(i + d + t.length) % t.length]; pick(n); n.focus(); } }; }); }
-
-field(); intro().then(() => play('ar', true));
+{ const t = $$('.tabs button'), pick = b => t.forEach(o => { const s = o === b; o.setAttribute('aria-selected', s); o.tabIndex = s ? 0 : -1; $('#' + o.getAttribute('aria-controls')).hidden = !s; }); t.forEach((b, i) => { b.onclick = () => pick(b); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = t[(i + d + t.length) % t.length]; pick(n); n.focus(); } }; }); }
