@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walid Alharbi — Web &amp; Digital Systems Developer</title>
+<meta name="description" content="Walid Alharbi — web and digital systems developer in Istanbul. Websites, API integrations, CRM data and AI automation for healthcare.">
+<meta property="og:title" content="Walid Alharbi — Web & Digital Systems Developer">
+<meta property="og:description" content="Websites, API integrations, CRM data and AI automation for healthcare. Istanbul.">
+<script>(function(){try{var t=localStorage.getItem('wa-theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EWA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAFAF8;--bg2:#F1F0EC;--card:#FFFFFF;--ink:#131417;--body:#40434B;--mute:#6B6F78;--line:#E3E1DB;--acc:#0F766E;--acc2:#14B8A6;--soft:#E6F4F2;--code:#0F1115;--codeink:#D6DAE0;color-scheme:light}
+html[data-theme=dark]{--bg:#0D0F12;--bg2:#13161A;--card:#161A1F;--ink:#EEF0F2;--body:#B9BEC6;--mute:#8A9099;--line:#262B32;--acc:#2DD4BF;--acc2:#5EEAD4;--soft:#123331;--code:#0A0C0F;--codeink:#D6DAE0;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--body);font:16.5px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+a{color:inherit}
+h1,h2,h3{color:var(--ink);letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+section{padding:96px 0}
+.label{font:600 13px/1 Inter;color:var(--acc);margin-bottom:14px;display:block}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin-bottom:14px}
+.lead{font-size:18.5px;color:var(--mute);max-width:640px}
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.me{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.mono{width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.links{display:flex;gap:26px;font-size:14.5px}
+.links a{text-decoration:none;color:var(--mute)}.links a:hover{color:var(--ink)}
+.tb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);display:grid;place-items:center}
+.tb svg{width:17px;height:17px}.tb .s{display:none}html[data-theme=dark] .tb .s{display:block}html[data-theme=dark] .tb .m{display:none}
+@media(max-width:760px){.links{display:none}}
+/* hero */
+.hero{padding:90px 0 70px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(ellipse at 80% 20%,#000,transparent 60%);opacity:.9}
+.hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative}
+.hero h1{font-size:clamp(38px,5.6vw,64px);font-weight:800;margin:12px 0 18px}
+.hero h1 span{color:var(--acc)}
+.hero p{font-size:19px;max-width:600px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,background .2s;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+html[data-theme=dark] .btn.p{color:#04201D}
+.avail{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card)}
+.avail i{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 4px var(--soft)}
+.term{background:var(--code);border-radius:16px;padding:18px 20px;white-space:nowrap;overflow-x:auto;font:13px/1.8 "JetBrains Mono",monospace;color:var(--codeink);box-shadow:0 30px 60px rgba(0,0,0,.18);border:1px solid #23272E}
+.term .d{display:flex;gap:6px;margin-bottom:12px}.term .d i{width:10px;height:10px;border-radius:50%;background:#2B3038}
+.term .k{color:#5EEAD4}.term .c{color:#6B7280}.term .s{color:#FBBF24}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:56px;position:relative}
+.stats div{padding:22px 22px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.stats span{font-size:13.5px;color:var(--mute)}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+/* projects */
+.alt{background:var(--bg2)}
+.proj{display:grid;grid-template-columns:1fr 1fr;gap:40px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px;margin-top:22px;align-items:start}
+.proj .ctx{font-size:13px;color:var(--mute);margin-bottom:6px}
+.proj h3{font-size:24px;font-weight:800;margin-bottom:14px}
+.proj dl{display:grid;gap:12px}
+.proj dt{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.proj dd{font-size:15.5px}
+.proj dd ul{padding-left:18px;display:grid;gap:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tags span{font:500 12.5px/1 "JetBrains Mono",monospace;padding:7px 10px;border-radius:8px;background:var(--bg2);color:var(--body);border:1px solid var(--line)}
+.dia{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dia svg{width:100%;height:auto}
+.dia figcaption{font-size:13px;color:var(--mute);margin-top:10px}
+.dia .n{fill:var(--card);stroke:var(--line)}.dia .na{fill:var(--soft);stroke:var(--acc)}
+.dia text{fill:var(--ink);font:600 12.5px Inter}.dia .t2{fill:var(--mute);font:500 11px Inter}
+.dia .e{stroke:var(--acc);stroke-width:1.6;fill:none}
+.dia .f{fill:var(--acc)}
+.res{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px}
+.res b{color:var(--acc)}
+.live{display:inline-flex;margin-top:14px;font-weight:600;color:var(--acc);text-decoration:none;font-size:15px}
+@media(max-width:860px){.proj{grid-template-columns:1fr;padding:24px;gap:24px}}
+/* code */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 14px}
+.tabs button{font:600 14px Inter;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--body);cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+html[data-theme=dark] .tabs button.on{color:#04201D}
+.codebox{position:relative}
+pre{background:var(--code);color:var(--codeink);border-radius:16px;padding:22px;overflow-x:auto;font:13.5px/1.7 "JetBrains Mono",monospace;border:1px solid #23272E;max-height:520px}
+pre[hidden]{display:none}
+.copy{position:absolute;top:12px;right:12px;font:600 12.5px Inter;padding:7px 11px;border-radius:8px;border:1px solid #2B3038;background:#161A1F;color:#D6DAE0;cursor:pointer}
+.ck{color:#5EEAD4}.cs{color:#FBBF24}.cc{color:#6B7280}
+.note{font-size:13.5px;color:var(--mute);margin-top:10px}
+/* skills */
+.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.sk div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.sk h3{font-size:16px;margin-bottom:10px}
+.sk p{font-size:14.5px}
+@media(max-width:860px){.sk{grid-template-columns:1fr 1fr}}@media(max-width:560px){.sk{grid-template-columns:1fr}}
+/* timeline */
+.tl{margin-top:36px;border-left:2px solid var(--line);display:grid;gap:4px}
+.tl div{padding:0 0 26px 26px;position:relative}
+.tl div:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.tl small{color:var(--mute);font-size:13.5px}
+.tl b{display:block;color:var(--ink);font-size:17px;margin:2px 0}
+.tl p{font-size:15px}
+/* contact */
+.contact{background:var(--ink);color:#C9CDD3;border-radius:26px;padding:56px 48px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center}
+html[data-theme=dark] .contact{background:#161A1F;border:1px solid var(--line)}
+.contact h2{color:#fff}
+.contact .row{display:grid;gap:10px}
+.contact a{color:#fff;font-weight:600;text-decoration:none;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);display:block}
+.contact a:hover{background:rgba(255,255,255,.14)}
+@media(max-width:760px){.contact{grid-template-columns:1fr;padding:36px 24px}}
+footer{padding:36px 0;color:var(--mute);font-size:13.5px;text-align:center}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="me" href="#top"><span class="mono">WA</span>Walid Alharbi</a>
+  <nav class="links"><a href="#projects">Projects</a><a href="#code">Code</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+  <button class="tb" id="tb" aria-label="Switch light or dark mode"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div class="hgrid">
+    <div>
+      <span class="avail"><i></i>Istanbul, Türkiye</span>
+      <h1>Web &amp; digital systems <span>developer.</span></h1>
+      <p>I build and run the digital systems clinics depend on — websites, API integrations, CRM data and AI automation that answers patients in their own language. 4+ years inside Istanbul's dental and medical-tourism clinics.</p>
+      <div class="btns"><a class="btn p" href="#projects">See projects →</a><a class="btn" href="mailto:walidharbi25@gmail.com">walidharbi25@gmail.com</a><a class="btn" href="https://www.linkedin.com/in/walid-alharbi-7a6b40255/" target="_blank" rel="noopener">LinkedIn</a></div>
+    </div>
+    <div class="term" aria-hidden="true"><div class="d"><i></i><i></i><i></i></div>
+<span class="c"># what I ship</span><br>
+<span class="k">web</span>   = [<span class="s">"PHP"</span>, <span class="s">"WordPress"</span>, <span class="s">"React"</span>, <span class="s">"Next.js"</span>]<br>
+<span class="k">apis</span>  = [<span class="s">"REST"</span>, <span class="s">"webhooks"</span>, <span class="s">"OAuth"</span>, <span class="s">"SQL"</span>]<br>
+<span class="k">crm</span>   = [<span class="s">"Zoho"</span>, <span class="s">"Bitrix24"</span>, <span class="s">"Kommo"</span>]<br>
+<span class="k">ai</span>    = [<span class="s">"WhatsApp agents"</span>, <span class="s">"n8n"</span>, <span class="s">"Claude API"</span>]<br>
+<span class="k">infra</span> = [<span class="s">"Hetzner"</span>, <span class="s">"Vercel"</span>, <span class="s">"Linux"</span>]<br>
+<span class="k">langs</span> = [<span class="s">"AR"</span>, <span class="s">"EN"</span>, <span class="s">"TR"</span>]
+    </div>
+  </div>
+  <div class="stats">
+    <div><b>265K+</b><span>CRM records migrated &amp; cleaned</span></div>
+    <div><b>50+</b><span>production automation workflows</span></div>
+    <div><b>&lt;60s</b><span>AI first reply, 5–6 languages</span></div>
+    <div><b>20+</b><span>clinics delivered for</span></div>
+  </div>
+</div></section>
+
+<section class="alt" id="projects"><div class="wrap">
+  <span class="label">Selected projects</span>
+  <h2>Systems in production.</h2>
+  <p class="lead">Client code is private, so each project is described by the problem, what I built and the result. I'm happy to walk through code and architecture live.</p>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Dental clinics · Istanbul · 2025–2026</div>
+      <h3>Bidirectional CRM sync service</h3>
+      <dl>
+        <dt>Problem</dt><dd>Sales worked in a WhatsApp inbox, management in Zoho CRM. A low-code integration burned thousands of executions and failed silently, so owners, stages and tags drifted between the two systems.</dd>
+        <dt>What I built</dt><dd><ul><li>A dedicated sync service on a Hetzner VPS with OAuth "Connect Zoho" for each clinic</li><li>Two-way sync of leads, contacts, owners, tags and stages — including mass owner changes</li><li>Origin tagging to prevent sync loops, timezone normalisation, retry and logging</li><li>Deep links to open the same patient in either system</li></ul></dd>
+      </dl>
+      <div class="res"><b>Result:</b> replaced the low-code flows, cut automation costs and failures, and gave one source of truth for sales and management.</div>
+      <div class="tags"><span>Node.js</span><span>REST</span><span>OAuth 2.0</span><span>Webhooks</span><span>Zoho API</span><span>Linux</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 300" role="img" aria-label="Diagram: messaging inbox and Zoho CRM both send webhooks to the sync service, which writes changes back to the other side">
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f" d="M0 0L8 4L0 8z"/></marker></defs>
+      <rect class="n" x="10" y="40" width="130" height="64" rx="12"/><text x="75" y="68" text-anchor="middle">WhatsApp inbox</text><text class="t2" x="75" y="86" text-anchor="middle">leads · chats · owners</text>
+      <rect class="n" x="300" y="40" width="130" height="64" rx="12"/><text x="365" y="68" text-anchor="middle">Zoho CRM</text><text class="t2" x="365" y="86" text-anchor="middle">contacts · sales orders</text>
+      <rect class="na" x="130" y="170" width="180" height="80" rx="14"/><text x="220" y="200" text-anchor="middle">Sync service</text><text class="t2" x="220" y="218" text-anchor="middle">queue · mapping · loop guard</text><text class="t2" x="220" y="234" text-anchor="middle">Hetzner VPS</text>
+      <path class="e" marker-end="url(#ar)" d="M75 104 C75 150 120 190 143 200"/><path class="e" marker-end="url(#ar)" d="M365 104 C365 150 320 190 297 200"/>
+      <path class="e" marker-end="url(#ar)" stroke-dasharray="4 4" d="M180 170 C150 140 110 130 100 106"/><path class="e" marker-end="url(#ar)" stroke-dasharray="4 4" d="M260 170 C290 140 330 130 340 106"/>
+      <text class="t2" x="220" y="150" text-anchor="middle">webhooks in · API writes out</text>
+    </svg><figcaption>Both systems push webhooks; the service maps fields, tags the origin and writes to the other side.</figcaption></figure>
+  </article>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Aesthetic &amp; dental groups · 2025–2026</div>
+      <h3>265K-record CRM migrations</h3>
+      <dl>
+        <dt>Problem</dt><dd>Years of patient data in Kommo, Bitrix24 and old Zoho accounts: duplicates, broken Turkish characters, local phone formats and owners that no longer matched any user.</dd>
+        <dt>What I built</dt><dd><ul><li>Python pipelines for encoding repair, deduplication and E.164 phone normalisation</li><li>Country detection from phone codes; timezone conversion to Istanbul time</li><li>Fuzzy owner mapping to new CRM users by email and name</li><li>Zoho One rebuild: modules, blueprints, global picklists, one patient ID across modules</li></ul></dd>
+      </dl>
+      <div class="res"><b>Result:</b> 214K + 50.8K + 1.8K records moved clean, with owners intact and data the teams could actually report on.</div>
+      <div class="tags"><span>Python</span><span>pandas</span><span>SQL</span><span>Zoho Deluge</span><span>CSV/ETL</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 300" role="img" aria-label="Diagram: legacy CRM exports flow through clean, normalise and map steps into the new CRM">
+      <rect class="n" x="10" y="30" width="120" height="44" rx="10"/><text x="70" y="57" text-anchor="middle">Kommo export</text>
+      <rect class="n" x="10" y="90" width="120" height="44" rx="10"/><text x="70" y="117" text-anchor="middle">Bitrix24 export</text>
+      <rect class="n" x="10" y="150" width="120" height="44" rx="10"/><text x="70" y="177" text-anchor="middle">Old Zoho</text>
+      <rect class="na" x="170" y="40" width="120" height="44" rx="10"/><text x="230" y="67" text-anchor="middle">Repair &amp; dedupe</text>
+      <rect class="na" x="170" y="100" width="120" height="44" rx="10"/><text x="230" y="127" text-anchor="middle">E.164 · country</text>
+      <rect class="na" x="170" y="160" width="120" height="44" rx="10"/><text x="230" y="187" text-anchor="middle">Owner mapping</text>
+      <rect class="n" x="320" y="90" width="110" height="64" rx="12"/><text x="375" y="118" text-anchor="middle">New CRM</text><text class="t2" x="375" y="136" text-anchor="middle">265K+ records</text>
+      <path class="e" marker-end="url(#ar)" d="M130 52 H168"/><path class="e" marker-end="url(#ar)" d="M130 112 H168"/><path class="e" marker-end="url(#ar)" d="M130 172 H168"/>
+      <path class="e" marker-end="url(#ar)" d="M230 84 V98"/><path class="e" marker-end="url(#ar)" d="M230 144 V158"/>
+      <path class="e" marker-end="url(#ar)" d="M290 182 C310 182 310 140 318 130"/>
+      <text class="t2" x="220" y="250" text-anchor="middle">validated in batches · report of rejects before load</text>
+    </svg><figcaption>Every batch is validated and a reject report reviewed before loading.</figcaption></figure>
+  </article>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Dental &amp; aesthetic clinics · Türkiye and UAE</div>
+      <h3>Multilingual WhatsApp AI patient agents</h3>
+      <dl>
+        <dt>Problem</dt><dd>International patients write at all hours in Arabic, English, French, German, Russian and Spanish, and book with whichever clinic answers first.</dd>
+        <dt>What I built</dt><dd><ul><li>AI agents that reply in the patient's language, qualify and book consultations</li><li>Instant handoff: the bot stops the moment a human replies</li><li>Language detection from the first message and routing to the right sales agent</li><li>Sales-control alerts for missed follow-ups via approved WhatsApp templates</li></ul></dd>
+      </dl>
+      <div class="res"><b>Result:</b> first reply in under 60 seconds, 24/7, in 5–6 languages — and a sales floor that is measured, not guessed.</div>
+      <div class="tags"><span>LLM agents</span><span>WhatsApp Cloud API</span><span>n8n</span><span>Prompt design</span><span>Meta Ads</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 300" role="img" aria-label="Diagram: patient message goes to the AI agent, which detects language, qualifies, books and hands off to a human sales agent">
+      <rect class="n" x="10" y="120" width="110" height="56" rx="12"/><text x="65" y="145" text-anchor="middle">Patient</text><text class="t2" x="65" y="162" text-anchor="middle">WhatsApp · ads</text>
+      <rect class="na" x="160" y="110" width="120" height="76" rx="14"/><text x="220" y="140" text-anchor="middle">AI agent</text><text class="t2" x="220" y="158" text-anchor="middle">language · qualify</text><text class="t2" x="220" y="173" text-anchor="middle">book · answer</text>
+      <rect class="n" x="320" y="40" width="110" height="50" rx="10"/><text x="375" y="70" text-anchor="middle">Calendar</text>
+      <rect class="n" x="320" y="124" width="110" height="50" rx="10"/><text x="375" y="154" text-anchor="middle">Sales agent</text>
+      <rect class="n" x="320" y="208" width="110" height="50" rx="10"/><text x="375" y="238" text-anchor="middle">CRM + alerts</text>
+      <path class="e" marker-end="url(#ar)" d="M120 148 H158"/>
+      <path class="e" marker-end="url(#ar)" d="M280 132 C300 110 300 72 318 66"/><path class="e" marker-end="url(#ar)" d="M280 148 H318"/><path class="e" marker-end="url(#ar)" d="M280 164 C300 186 300 226 318 232"/>
+      <text class="t2" x="220" y="225" text-anchor="middle">bot pauses when a human replies</text>
+    </svg><figcaption>The agent qualifies and books; humans take over at any point.</figcaption></figure>
+  </article>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Esnan Dental Clinics · 2023–2024</div>
+      <h3>WhatsApp Business API project</h3>
+      <dl>
+        <dt>Role</dt><dd>Software developer at Esnan Dental Clinics.</dd>
+        <dt>What I built</dt><dd>Developed the clinic's WhatsApp Business API project for patient communication.</dd>
+      </dl>
+      <div class="res"><b>Why it matters:</b> the same API, template and automation work now runs every multilingual patient agent I build.</div>
+      <div class="tags"><span>WhatsApp Business API</span><span>Webhooks</span><span>Templates</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 220" role="img" aria-label="Diagram: patients message the clinic through the WhatsApp Business API, which connects to clinic systems">
+      <rect class="n" x="10" y="80" width="110" height="56" rx="12"/><text x="65" y="113" text-anchor="middle">Patients</text>
+      <rect class="na" x="160" y="70" width="120" height="76" rx="14"/><text x="220" y="104" text-anchor="middle">WhatsApp</text><text class="t2" x="220" y="122" text-anchor="middle">Business API</text>
+      <rect class="n" x="320" y="80" width="110" height="56" rx="12"/><text x="375" y="113" text-anchor="middle">Clinic team</text>
+      <path class="e" marker-end="url(#ar)" d="M120 100 H158"/><path class="e" marker-end="url(#ar)" d="M158 116 H122" /><path class="e" marker-end="url(#ar)" d="M280 100 H318"/><path class="e" marker-end="url(#ar)" d="M318 116 H282"/>
+    </svg><figcaption>Official API between patients and the clinic team.</figcaption></figure>
+  </article>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Dental clinic · Istanbul · 2026</div>
+      <h3>Multilingual clinic website</h3>
+      <dl>
+        <dt>Problem</dt><dd>International patients needed to understand treatments, the doctor and the Istanbul journey in their own language — and book without friction.</dd>
+        <dt>What I built</dt><dd><ul><li>Responsive site in English, Turkish and Arabic with light and dark modes</li><li>Treatment pages, doctor profile, journey guide and consultation booking with WhatsApp</li><li>Technical SEO, structured content and performance work</li></ul></dd>
+      </dl>
+      <a class="live" href="https://via-dental-clinic.vercel.app" target="_blank" rel="noopener">View the live site →</a>
+      <div class="tags"><span>React</span><span>Next.js</span><span>i18n · RTL</span><span>Technical SEO</span><span>Vercel</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 240" role="img" aria-label="Diagram: website pages in three languages lead to a booking form and WhatsApp">
+      <rect class="n" x="10" y="30" width="110" height="40" rx="10"/><text x="65" y="55" text-anchor="middle">EN</text>
+      <rect class="n" x="10" y="90" width="110" height="40" rx="10"/><text x="65" y="115" text-anchor="middle">TR</text>
+      <rect class="n" x="10" y="150" width="110" height="40" rx="10"/><text x="65" y="175" text-anchor="middle">AR · RTL</text>
+      <rect class="na" x="160" y="70" width="120" height="80" rx="14"/><text x="220" y="104" text-anchor="middle">Treatments</text><text class="t2" x="220" y="122" text-anchor="middle">doctor · journey</text>
+      <rect class="n" x="320" y="50" width="110" height="44" rx="10"/><text x="375" y="77" text-anchor="middle">Booking form</text>
+      <rect class="n" x="320" y="128" width="110" height="44" rx="10"/><text x="375" y="155" text-anchor="middle">WhatsApp</text>
+      <path class="e" marker-end="url(#ar)" d="M120 50 C140 50 140 90 158 96"/><path class="e" marker-end="url(#ar)" d="M120 110 H158"/><path class="e" marker-end="url(#ar)" d="M120 170 C140 170 140 130 158 124"/>
+      <path class="e" marker-end="url(#ar)" d="M280 96 C300 90 300 74 318 72"/><path class="e" marker-end="url(#ar)" d="M280 124 C300 130 300 148 318 150"/>
+    </svg><figcaption>Three languages, one path to a consultation.</figcaption></figure>
+  </article>
+
+  <article class="proj rv">
+    <div>
+      <div class="ctx">Aesthetic surgery group · 2025–2026</div>
+      <h3>AI video publishing pipeline</h3>
+      <dl>
+        <dt>Problem</dt><dd>A weekly patient-story video series needed transcripts, Turkish translation, subtitles and YouTube publishing — by hand it took hours per episode.</dd>
+        <dt>What I built</dt><dd>A trigger on a Drive folder runs transcription, translation and parallel subtitle generation, uploads to YouTube with AI-written bilingual titles and descriptions, then notifies the team on WhatsApp.</dd>
+      </dl>
+      <div class="res"><b>Result:</b> upload a video, get a published, subtitled, bilingual episode.</div>
+      <div class="tags"><span>n8n</span><span>AssemblyAI</span><span>DeepL</span><span>Claude API</span><span>YouTube API</span></div>
+    </div>
+    <figure class="dia"><svg viewBox="0 0 440 200" role="img" aria-label="Diagram: Drive upload to transcription to translation to subtitles to YouTube to WhatsApp notification">
+      <g><rect class="n" x="6" y="30" width="96" height="44" rx="10"/><text x="54" y="57" text-anchor="middle">Drive</text>
+      <rect class="na" x="122" y="30" width="96" height="44" rx="10"/><text x="170" y="57" text-anchor="middle">Transcribe</text>
+      <rect class="na" x="238" y="30" width="96" height="44" rx="10"/><text x="286" y="57" text-anchor="middle">Translate</text>
+      <rect class="na" x="238" y="120" width="96" height="44" rx="10"/><text x="286" y="147" text-anchor="middle">SRT · AI meta</text>
+      <rect class="n" x="122" y="120" width="96" height="44" rx="10"/><text x="170" y="147" text-anchor="middle">YouTube</text>
+      <rect class="n" x="6" y="120" width="96" height="44" rx="10"/><text x="54" y="147" text-anchor="middle">WhatsApp</text></g>
+      <path class="e" marker-end="url(#ar)" d="M102 52 H120"/><path class="e" marker-end="url(#ar)" d="M218 52 H236"/><path class="e" marker-end="url(#ar)" d="M286 74 V118"/><path class="e" marker-end="url(#ar)" d="M238 142 H220"/><path class="e" marker-end="url(#ar)" d="M122 142 H104"/>
+    </svg><figcaption>One upload triggers the whole chain.</figcaption></figure>
+  </article>
+</div></section>
+
+<section id="code"><div class="wrap">
+  <span class="label">Code samples</span>
+  <h2>How I write it.</h2>
+  <p class="lead">Short examples written for this page, in the style of the systems above. No client code.</p>
+  <div class="tabs" role="tablist">
+    <button class="on" data-t="c1" role="tab" aria-selected="true">Node · webhook sync</button>
+    <button data-t="c2" role="tab" aria-selected="false">Python · phone normalising</button>
+    <button data-t="c3" role="tab" aria-selected="false">PHP · WordPress lead API</button>
+  </div>
+  <div class="codebox">
+    <button class="copy" id="copy">Copy</button>
+<pre id="c1"><span class="cc">// Receive a CRM change, skip our own echoes, push it to the other system.</span>
+<span class="ck">import</span> express <span class="ck">from</span> <span class="cs">'express'</span>;
+<span class="ck">import</span> { verifySignature, crm, inbox, log } <span class="ck">from</span> <span class="cs">'./lib.js'</span>;
+
+<span class="ck">const</span> app = express();
+app.use(express.json());
+
+app.post(<span class="cs">'/webhooks/crm'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">if</span> (!verifySignature(req)) <span class="ck">return</span> res.sendStatus(401);
+  res.sendStatus(202);                       <span class="cc">// ack fast, work async</span>
+
+  <span class="ck">const</span> { id, owner, stage, tags, sync_origin } = req.body;
+  <span class="ck">if</span> (sync_origin === <span class="cs">'bridge'</span>) <span class="ck">return</span>;      <span class="cc">// loop guard: our own write</span>
+
+  <span class="ck">try</span> {
+    <span class="ck">const</span> contact = <span class="ck">await</span> inbox.findByCrmId(id);
+    <span class="ck">await</span> inbox.update(contact.id, {
+      owner: <span class="ck">await</span> crm.mapOwner(owner),       <span class="cc">// user id → inbox user id</span>
+      stage, tags,
+      sync_origin: <span class="cs">'bridge'</span>,
+    });
+    log.info(<span class="cs">'synced'</span>, { id, stage });
+  } <span class="ck">catch</span> (err) {
+    log.error(<span class="cs">'sync failed'</span>, { id, err: err.message });
+    <span class="ck">await</span> crm.queueRetry(id);                <span class="cc">// retried with backoff</span>
+  }
+});
+
+app.listen(3000);</pre>
+<pre id="c2" hidden><span class="cc"># Normalise messy clinic phone numbers to E.164 and detect the country.</span>
+<span class="ck">import</span> re
+<span class="ck">import</span> phonenumbers
+
+<span class="ck">def</span> normalise(raw: str, default_region: str = <span class="cs">"TR"</span>):
+    <span class="cs">"""Return (e164, country_code) or (None, None) if the number is invalid."""</span>
+    <span class="ck">if not</span> raw:
+        <span class="ck">return None</span>, <span class="ck">None</span>
+    s = re.sub(<span class="cs">r"[^\d+]"</span>, <span class="cs">""</span>, raw.strip())
+    <span class="ck">if</span> s.startswith(<span class="cs">"00"</span>):                <span class="cc"># 0044... → +44...</span>
+        s = <span class="cs">"+"</span> + s[2:]
+    <span class="ck">try</span>:
+        n = phonenumbers.parse(s, <span class="ck">None if</span> s.startswith(<span class="cs">"+"</span>) <span class="ck">else</span> default_region)
+    <span class="ck">except</span> phonenumbers.NumberParseException:
+        <span class="ck">return None</span>, <span class="ck">None</span>
+    <span class="ck">if not</span> phonenumbers.is_valid_number(n):
+        <span class="ck">return None</span>, <span class="ck">None</span>
+    e164 = phonenumbers.format_number(n, phonenumbers.PhoneNumberFormat.E164)
+    <span class="ck">return</span> e164, phonenumbers.region_code_for_number(n)
+
+<span class="cc"># normalise("0532 123 45 67")  → ("+905321234567", "TR")</span>
+<span class="cc"># normalise("0044 7911 123456") → ("+447911123456", "GB")</span></pre>
+<pre id="c3" hidden><span class="ck">&lt;?php</span>
+<span class="cc">/**
+ * Plugin Name: Clinic Lead Bridge
+ * Sends WordPress consultation-form leads to the CRM through a REST endpoint.
+ */</span>
+
+add_action(<span class="cs">'rest_api_init'</span>, <span class="ck">function</span> () {
+    register_rest_route(<span class="cs">'clinic/v1'</span>, <span class="cs">'/lead'</span>, [
+        <span class="cs">'methods'</span>             =&gt; <span class="cs">'POST'</span>,
+        <span class="cs">'callback'</span>            =&gt; <span class="cs">'clinic_send_lead'</span>,
+        <span class="cs">'permission_callback'</span> =&gt; <span class="ck">fn</span>(<span class="ck">$r</span>) =&gt; wp_verify_nonce(<span class="ck">$r</span>-&gt;get_header(<span class="cs">'X-WP-Nonce'</span>), <span class="cs">'wp_rest'</span>),
+    ]);
+});
+
+<span class="ck">function</span> clinic_send_lead(WP_REST_Request <span class="ck">$req</span>) {
+    <span class="ck">$lead</span> = [
+        <span class="cs">'name'</span>      =&gt; sanitize_text_field(<span class="ck">$req</span>[<span class="cs">'name'</span>]),
+        <span class="cs">'phone'</span>     =&gt; preg_replace(<span class="cs">'/[^\d+]/'</span>, <span class="cs">''</span>, <span class="ck">$req</span>[<span class="cs">'phone'</span>]),
+        <span class="cs">'treatment'</span> =&gt; sanitize_key(<span class="ck">$req</span>[<span class="cs">'treatment'</span>]),
+        <span class="cs">'language'</span>  =&gt; substr(get_locale(), 0, 2),
+        <span class="cs">'source'</span>    =&gt; <span class="cs">'website'</span>,
+    ];
+    <span class="ck">if</span> (!<span class="ck">$lead</span>[<span class="cs">'phone'</span>]) {
+        <span class="ck">return new</span> WP_Error(<span class="cs">'invalid'</span>, <span class="cs">'Phone is required'</span>, [<span class="cs">'status'</span> =&gt; 422]);
+    }
+    <span class="ck">$res</span> = wp_remote_post(CLINIC_CRM_WEBHOOK, [
+        <span class="cs">'headers'</span> =&gt; [<span class="cs">'Content-Type'</span> =&gt; <span class="cs">'application/json'</span>, <span class="cs">'Authorization'</span> =&gt; <span class="cs">'Bearer '</span> . CLINIC_CRM_TOKEN],
+        <span class="cs">'body'</span>    =&gt; wp_json_encode(<span class="ck">$lead</span>),
+        <span class="cs">'timeout'</span> =&gt; 8,
+    ]);
+    <span class="ck">return</span> is_wp_error(<span class="ck">$res</span>)
+        ? <span class="ck">new</span> WP_Error(<span class="cs">'crm_down'</span>, <span class="cs">'Try again'</span>, [<span class="cs">'status'</span> =&gt; 502])
+        : [<span class="cs">'ok'</span> =&gt; <span class="ck">true</span>];
+}</pre>
+  </div>
+  <p class="note">Secrets live in wp-config.php / environment variables, never in code.</p>
+</div></section>
+
+<section class="alt" id="skills"><div class="wrap">
+  <span class="label">Skills</span>
+  <h2>What I work with.</h2>
+  <div class="sk">
+    <div class="rv"><h3>Web</h3><p>HTML, CSS, JavaScript, PHP, WordPress, React, Next.js, Node.js · technical SEO, performance, security</p></div>
+    <div class="rv"><h3>APIs &amp; data</h3><p>REST, webhooks, OAuth 2.0, SQL, Python data pipelines, CRM data models, migrations</p></div>
+    <div class="rv"><h3>AI &amp; automation</h3><p>LLM agents, prompt design, Claude &amp; OpenAI APIs, n8n (self-hosted), Zoho Deluge</p></div>
+    <div class="rv"><h3>CRM</h3><p>Zoho One / Zoho CRM, HubSpot, Bitrix24, Kommo · blueprints, routing, reporting</p></div>
+    <div class="rv"><h3>Messaging &amp; voice</h3><p>WhatsApp Business / Cloud API, Twilio, VoIP and call-centre setups</p></div>
+    <div class="rv"><h3>Infrastructure</h3><p>Hetzner VPS, Vercel, GitHub, Linux, DNS, SSL, access control</p></div>
+  </div>
+</div></section>
+
+<section id="experience"><div class="wrap">
+  <span class="label">Experience</span>
+  <h2>Where I've built it.</h2>
+  <div class="tl">
+    <div class="rv"><small>Oct 2024 — now</small><b>Freelance Automation &amp; CRM Developer</b><p>CRM, integration, web and AI projects for dental and medical-tourism clinics in Türkiye and the UAE.</p></div>
+    <div class="rv"><small>2025 — 2026</small><b>Chief Growth &amp; Systems Architect · Estetik International</b><p>Zoho One rebuild, 214K-record migration, AI chat and voice agents, video automation.</p></div>
+    <div class="rv"><small>Apr 2024 — Nov 2025</small><b>Software Developer · Vitrin Clinic</b><p>Automated the full patient journey, from first contact to booked consultation.</p></div>
+    <div class="rv"><small>Nov 2023 — Mar 2024</small><b>Software Developer · Esnan Dental Clinics</b><p>Developed the clinic's WhatsApp Business API project.</p></div>
+    <div class="rv"><small>2023 — 2025</small><b>CRM roles · Densta Clinic · Diş Levent</b><p>CRM setup, pipelines and sales-team tooling.</p></div>
+    <div class="rv"><small>2022 — 2023</small><b>Istamedica · Turkeyana Clinic</b><p>Software development, websites, data management and analytics.</p></div>
+  </div>
+  <p class="note">Languages: Arabic (native) · English (professional) · Turkish (upper-intermediate)</p>
+</div></section>
+
+<section id="contact" style="padding-top:0"><div class="wrap">
+  <div class="contact">
+    <div><h2>Let's talk.</h2><p>Open to a conversation about web, digital systems and AI automation work.</p></div>
+    <div class="row">
+      <a href="mailto:walidharbi25@gmail.com">walidharbi25@gmail.com</a>
+      <a href="https://www.linkedin.com/in/walid-alharbi-7a6b40255/" target="_blank" rel="noopener">LinkedIn →</a>
+      <a href="https://github.com/walidhisham25" target="_blank" rel="noopener">GitHub →</a>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer>© <span id="yr">2026</span> Walid Alharbi · Istanbul</footer>
+
+<script>
+{
+const H=document.documentElement;
+document.getElementById('tb').addEventListener('click',()=>{const t=H.dataset.theme==='dark'?'light':'dark';H.dataset.theme=t;try{localStorage.setItem('wa-theme',t)}catch(e){}});
+document.getElementById('yr').textContent=new Date().getFullYear();
+const tabs=document.querySelectorAll('.tabs button');
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});document.querySelectorAll('.codebox pre').forEach(p=>p.hidden=p.id!==b.dataset.t)}));
+document.getElementById('copy').addEventListener('click',async e=>{const p=[...document.querySelectorAll('.codebox pre')].find(x=>!x.hidden);try{await navigator.clipboard.writeText(p.innerText);e.target.textContent='Copied'}catch(_){e.target.textContent='Select & copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
+const rv=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});rv.forEach(e=>io.observe(e))}else rv.forEach(e=>e.classList.add('in'));
+setTimeout(()=>rv.forEach(e=>e.classList.add('in')),4000);
+}
+</script>
+</body>
+</html>
