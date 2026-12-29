@@ -1,0 +1,130 @@
+import { Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, InstancedMesh, Object3D, Color, Vector3, Vector2, Raycaster, Shape, Path, ExtrudeGeometry, ShapeGeometry, SphereGeometry, CylinderGeometry, TorusGeometry, MeshPhysicalMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, PMREMGenerator, DirectionalLight, NeutralToneMapping } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, back = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+const C = { blue: '#3355FF', lime: '#C8FF3D', white: '#FFFFFF', ice: '#E8EEFF', sky: '#9DB8FF', ink: '#0B1238' };
+/* Headings sit behind the 3D layer and controls in front of it, so each stop gets two stacked copies */
+$$('.in').forEach(a => { const f = a.cloneNode(true); f.classList.add('front'); const h = f.firstElementChild; h.replaceWith(Object.assign(document.createElement('div'), { className: 'ghost', innerHTML: h.outerHTML })); $('.ghost', f).setAttribute('aria-hidden', 'true'); const u = $('.ui', a); u.setAttribute('aria-hidden', 'true'); u.inert = true; $$('[data-act]', u).forEach(e => e.removeAttribute('data-act')); u.style.visibility = 'hidden'; a.after(f); });
+const now = () => performance.now() / 1000;
+
+/* ---------- What the phone shows ---------- */
+const SW = 640, SH = 1322, cv = Object.assign(document.createElement('canvas'), { width: SW, height: SH }), g = cv.getContext('2d');
+const img = s => { const i = new Image(); i.src = s; i.onload = () => dirty = 1; return i; };
+const shots = [img('assets/m-via.webp'), img('assets/m-allonx.webp')];
+const S = { hero: 0, site: 0, lang: 0, stage: 1, day: 0, feel: 0, ask: 0, at: now() }; let dirty = 1;
+const box = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
+const font = (s, w = 500) => g.font = `${w} ${s}px Archivo, Arial, sans-serif`;
+const lines = (t, w) => { const o = []; let l = ''; for (const k of t.split(' ')) { if (g.measureText(l + k).width > w && l) { o.push(l.trim()); l = ''; } l += k + ' '; } o.push(l.trim()); return o; };
+const say = (t, x, y, w, lh, f) => { g.fillStyle = f; const L = lines(t, w); L.forEach((l, i) => g.fillText(l, x, y + i * lh)); return L.length * lh; };
+const pop = (t, d) => { const k = clamp((t - d) / .35); return still ? 1 : k <= 0 ? 0 : back(k); };
+function head(t, sub, bg = C.blue, fg = C.white) { box(0, 0, SW, 188, 0, bg); g.fillStyle = fg; font(24, 600); g.fillText('02:14', 46, 52); font(42, 750); g.fillText(t, 46, 120); font(25, 500); g.globalAlpha = .85; g.fillText(sub, 46, 158); g.globalAlpha = 1; }
+function bubble(t, me, y, k) { if (k <= 0) return 0; font(34, 500); const L = lines(t, 400), w = Math.max(...L.map(l => g.measureText(l).width)) + 56, h = L.length * 44 + 36, x = me ? SW - 36 - w : 36; g.save(); g.translate(me ? x + w : x, y + h); g.scale(k, k); g.translate(-(me ? x + w : x), -(y + h)); g.beginPath(); g.roundRect(x, y, w, h, me ? [30, 30, 8, 30] : [30, 30, 30, 8]); g.fillStyle = me ? C.blue : '#fff'; g.fill(); g.fillStyle = me ? '#fff' : C.ink; L.forEach((l, i) => g.fillText(l, x + 28, y + 52 + i * 44)); g.restore(); return h + 18; }
+function note(t, y, k) { if (k <= 0) return; g.globalAlpha = clamp(k); box(36, y, SW - 72, 78, 24, C.lime); g.fillStyle = C.ink; font(29, 680); g.fillText(t, 64, y + 49); g.globalAlpha = 1; }
+const typing = (y, t) => { box(36, y, 130, 74, 30, '#fff'); for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(72 + i * 29, y + 37 - Math.max(0, Math.sin(t * 9 - i)) * 9, 8, 0, 7); g.fillStyle = C.blue; g.fill(); } };
+function chat(q, a, t, tail) { let y = 220; y += bubble(q, 1, y, pop(t, .05)); let d = .5; a.forEach(m => { if (t > d && t < d + .6 && !still) typing(y, t); y += bubble(m, 0, y, pop(t, d + .6)); d += 1.1; }); tail.forEach((m, i) => note(m, y + 14 + i * 92, pop(t, d + i * .35) )); }
+const heroT = [['How much are implants?', ['Hi! It depends on your X-ray. Do you have a recent one?', 'I can book a free call at 11:00.']], ['Can I come in March?', ['Yes! Which week suits you?', 'I will hold two dates for you until tomorrow.']], ['Are you even awake?', ['Always. What do you need?', 'I can answer, book, or call a human.']]];
+const langT = [['Merhaba, zirkonyum fiyatı nedir?', ['Merhaba! Kaç diş için düşünüyorsunuz?', 'Yarın 11.00 için görüşme ayırdım.'], 'To the Turkish team'], ['Hello, do you do veneers?', ['We do! How many teeth are you thinking of?', 'Your consultation is at 11:00 tomorrow.'], 'To the English team'], ['Hallo, was kosten Veneers?', ['Guten Tag! Für wie viele Zähne?', 'Ihre Beratung ist morgen um 11 Uhr.'], 'To the German team'], ['Bonjour, combien pour des facettes ?', ['Bonjour ! Pour combien de dents ?', 'Votre consultation est demain à 11 h.'], 'To the French team']];
+const stages = ['New lead', 'Contacted', 'Quoted', 'Booked'], days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const trip = [[0, '14:20', 'Airport pickup', 'driver told'], [0, '16:00', 'Hotel check-in', 'hotel booked'], [1, '10:00', 'Consultation', 'doctor told'], [2, '09:00', 'Treatment', 'clinic ready'], [5, '11:00', 'Control visit', 'doctor told'], [6, '18:30', 'Flight home', 'driver told']];
+const admin = [['Which leads are waiting?', ['312 open leads checked', '9 waiting more than a day', '6 moved to agents online', '3 sent to you to decide']], ['Clean the duplicates.', ['14 duplicates found', '12 merged, notes kept', '2 look different', 'Left those two for you']], ['Report for today?', ['48 new leads, 41 answered', 'Slowest reply: 3 hours', '5 countries filled in', 'Sent to the manager, 18:00']]];
+const screens = [
+  t => { head('Clinic assistant', 'Demo, always on'); chat(heroT[S.hero][0], heroT[S.hero][1], t, ['Saved to the CRM', 'Team told for 09:00']); },
+  t => { const a = shots[S.site], b = shots[1 - S.site], k = still ? 1 : ease(clamp(t / .5)); const put = (i, x) => i.complete && i.naturalWidth && g.drawImage(i, x, 0, SW, SW * i.naturalHeight / i.naturalWidth); put(b, -SW * k); put(a, SW * (1 - k)); },
+  t => { head('WhatsApp agent', 'Demo, answers in your language', C.ink); const L = langT[S.lang]; chat(L[0], L[1], t, [L[2], 'Stops when a human replies']); },
+  t => { if (innerWidth < 860) { ['Inbox', 'CRM'].forEach((n, k) => { const x = k * 320; box(x, 0, 320, SH, 0, k ? '#DCE5FF' : '#fff'); g.fillStyle = k ? C.ink : C.blue; font(50, 780); g.fillText(n, x + 26, 130); stages.forEach((s, i) => { const on = i === S.stage && (k === (S.from ? 0 : 1) ? t > .55 || still : 1), Y = 172 + i * 128; box(x + 16, Y, 288, 110, 28, on ? C.lime : k ? '#C6D4FF' : '#EDF1FF'); g.fillStyle = C.ink; font(37, on ? 740 : 500); g.fillText(s, x + 40, Y + 68); }); }); if (t < .55 && !still) { const k = ease(clamp(t / .55)); g.beginPath(); g.arc(S.from ? mix(480, 160, k) : mix(160, 480, k), 227 + S.stage * 128, 28, 0, 7); g.fillStyle = C.blue; g.fill(); } return; } [['Inbox', 0, C.blue], ['CRM', 661, C.ink]].forEach(([n, y, f], k) => { box(0, y, SW, 661, 0, k ? '#DCE5FF' : '#fff'); g.fillStyle = f; font(48, 780); g.fillText(n, 44, y + (k ? 78 : 96)); stages.forEach((s, i) => { const on = i === S.stage && (k === (S.from ? 0 : 1) ? t > .55 || still : 1), Y = y + (k ? 112 : 132) + i * 124; box(36, Y, SW - 72, 108, 28, on ? C.lime : k ? '#C6D4FF' : '#EDF1FF'); g.fillStyle = C.ink; font(37, on ? 740 : 500); g.fillText(s, 72, Y + 67); }); }); if (t < .55 && !still) { const k = ease(clamp(t / .55)), a = 186 + S.stage * 124, b = 827 + S.stage * 124; g.beginPath(); g.arc(560, S.from ? mix(b, a, k) : mix(a, b, k), 26, 0, 7); g.fillStyle = C.blue; g.fill(); } },
+  t => { box(0, 0, SW, SH, 0, C.ink); g.fillStyle = '#fff'; font(34, 600); g.fillText('Records moved', 46, 96); font(116, 800); const n = Math.round(265000 * (still ? 1 : ease(clamp((t - .3) / 2.2)))); g.fillStyle = C.lime; g.fillText(n.toLocaleString('en-US'), 40, 210); },
+  t => { head('Her trip', 'Demo, made from one approved order', C.lime, C.ink); trip.forEach(([o, h, w, m], i) => { const k = pop(t, i * .09); if (k <= 0) return; const y = 214 + i * 172; g.save(); g.translate(SW / 2, y + 76); g.scale(k, k); g.translate(-SW / 2, -y - 76); box(30, y, SW - 60, 154, 32, '#fff'); box(48, y + 18, 118, 118, 24, C.blue); g.fillStyle = '#fff'; font(34, 760); g.textAlign = 'center'; g.fillText(days[([1, 3, 5][S.day] + o) % 7], 107, y + 70); font(27, 560); g.fillText(h, 107, y + 108); g.textAlign = 'left'; g.fillStyle = C.ink; font(38, 720); g.fillText(w, 192, y + 72); font(29, 500); g.fillStyle = '#4A5BB0'; g.fillText(m, 192, y + 114); g.restore(); }); },
+  t => { head('Aftercare', 'Demo, day 21 check-in'); let y = 220; y += bubble('Hi Noor, it is day 21. How does your new smile feel?', 0, y, 1); y += bubble(['It still hurts on the left side.', 'Amazing. I love it!'][S.feel], 1, y, pop(t, .15)); const k = pop(t, .9); if (k > 0) { g.save(); g.translate(SW / 2, y + 150); g.scale(k, k); g.translate(-SW / 2, -y - 150); box(36, y + 14, SW - 72, 290, 36, S.feel ? '#fff' : C.lime); g.fillStyle = C.ink; font(48, 800); g.fillText(['Nurse alerted', 'All good'][S.feel], 72, y + 88); font(33, 500); say(['She gets the treatment, the photos and this chat, before the patient has to call.', 'Saved to the record. The next check-in goes out on day 30, by itself.'][S.feel], 72, y + 142, 490, 43, C.ink); g.restore(); } },
+  t => { head('Admin agent', 'Demo with sample data', C.ink); const [q, a] = admin[S.ask]; let y = 220; y += bubble(q, 1, y, pop(t, .05)); a.forEach((l, i) => { const k = pop(t, .6 + i * .45); if (k <= 0) return; const Y = y + 12 + i * 122; g.globalAlpha = clamp(k); box(36, Y, SW - 72, 106, 28, i === 3 ? C.lime : '#fff'); g.fillStyle = C.blue; g.beginPath(); g.arc(82, Y + 53, 17, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(74, Y + 53); g.lineTo(80, Y + 60); g.lineTo(91, Y + 46); g.stroke(); g.fillStyle = C.ink; font(33, 620); g.fillText(l, 118, Y + 65); g.globalAlpha = 1; }); },
+  t => { box(0, 0, SW, SH, 0, C.lime); g.fillStyle = C.ink; font(150, 850); ['Your', 'turn.'].forEach((l, i) => g.fillText(l, 40, 330 + i * 145)); font(40, 560); say('Write to me and a real human answers. Me.', 46, 590, 520, 52, C.ink); },
+];
+let showing = -1;
+function paint(i, t) { g.fillStyle = C.ice; g.fillRect(0, 0, SW, SH); g.textAlign = 'left'; screens[i](t); }
+
+/* ---------- 3D ---------- */
+const stops = $$('[data-stop]'), glc = $('#gl');
+let R; try { R = new WebGLRenderer({ canvas: glc, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { document.documentElement.classList.add('flat'); }
+const act = (k, v) => { S[k] = v; S.at = now(); dirty = 1; kick = 1; }; let kick = 0;
+
+if (R) {
+  const sc = new Scene(), cam = new PerspectiveCamera(30, 1, .1, 60); R.toneMapping = NeutralToneMapping; R.toneMappingExposure = .95;
+  sc.environment = new PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .75;
+  const sun = new DirectionalLight('#fff', 2.4); sun.position.set(-3, 5, 6); sc.add(sun);
+  const mat = (c, o = {}) => new MeshPhysicalMaterial({ color: c, roughness: .24, clearcoat: 1, clearcoatRoughness: .12, ...o });
+  const M = { blue: mat('#2446FF'), lime: mat('#B4FF1A'), white: mat('#FFFFFF'), sky: mat('#86A6FF'), ink: mat('#0B1238') };
+  const rr = (w, h, r) => { const s = new Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y).lineTo(x + w - r, y).absarc(x + w - r, y + r, r, -Math.PI / 2, 0).lineTo(x + w, y + h - r).absarc(x + w - r, y + h - r, r, 0, Math.PI / 2).lineTo(x + r, y + h).absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI).lineTo(x, y + r).absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
+  const puff = (s, d = .16, b = .1, m = M.white) => { const e = new ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 8, curveSegments: 24 }); e.center(); return new Mesh(e, m); };
+  // phone
+  const phone = new Group(), W = 1.5, H = 3.1; sc.add(phone);
+  phone.add(puff(rr(W - .02, H - .02, .25), .09, .05, M.white));
+  const bez = new Mesh(new ShapeGeometry(rr(W - .02, H - .02, .25), 24), new MeshBasicMaterial({ color: C.ink, toneMapped: false })); bez.position.z = .0965; phone.add(bez);
+  const sg = new ShapeGeometry(rr(W - .1, H - .1, .21), 24), uv = sg.attributes.uv, ps = sg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) / (W - .1) + .5, ps.getY(i) / (H - .1) + .5);
+  const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 8; const scr = new Mesh(sg, new MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.z = .0985; phone.add(scr);
+  const cams = puff(rr(.52, .52, .14), .03, .02, M.sky); cams.position.set(-.38, 1.12, -.12); phone.add(cams); [[-.5, 1.24], [-.26, 1], [-.5, 1]].forEach(([x, y]) => { const l = new Mesh(new CylinderGeometry(.085, .085, .06, 32), M.ink); l.rotation.x = Math.PI / 2; l.position.set(x, y, -.16); phone.add(l); });
+  // things that fly around it
+  const P = { bubble: m => { const s = rr(1, .72, .24); const t = new Shape(); t.moveTo(-.32, -.3).lineTo(-.42, -.62).lineTo(-.02, -.34); const G = new Group(); G.add(puff(s, .12, .09, m)); G.add(puffAt(t, m)); [-.22, 0, .22].forEach(x => { const d = new Mesh(new SphereGeometry(.07, 24, 16), m === M.white ? M.blue : M.white); d.position.set(x, .02, .17); G.add(d); }); return G; },
+    tooth: m => { const s = new Shape(); s.moveTo(0, .42).bezierCurveTo(.2, .56, .56, .52, .56, .14).bezierCurveTo(.56, -.12, .42, -.3, .36, -.62).bezierCurveTo(.3, -.86, .14, -.8, .12, -.5).bezierCurveTo(.1, -.24, -.1, -.24, -.12, -.5).bezierCurveTo(-.14, -.8, -.3, -.86, -.36, -.62).bezierCurveTo(-.42, -.3, -.56, -.12, -.56, .14).bezierCurveTo(-.56, .52, -.2, .56, 0, .42); return puff(s, .16, .15, m); },
+    cursor: m => { const s = new Shape(); s.moveTo(-.3, .5).lineTo(-.3, -.36).lineTo(-.09, -.17).lineTo(.05, -.5).lineTo(.2, -.43).lineTo(.06, -.11).lineTo(.34, -.09).lineTo(-.3, .5); return puff(s, .1, .07, m); },
+    ring: m => new Mesh(new TorusGeometry(.42, .14, 24, 64), m),
+    pin: m => { const s = new Shape(); s.moveTo(0, -.62).bezierCurveTo(-.1, -.36, -.42, -.14, -.42, .2).bezierCurveTo(-.42, .74, .42, .74, .42, .2).bezierCurveTo(.42, -.14, .1, -.36, 0, -.62); const h = new Path(); h.absarc(0, .22, .15, 0, Math.PI * 2, true); s.holes.push(h); return puff(s, .14, .07, m); },
+    heart: m => { const s = new Shape(); s.moveTo(0, -.45).bezierCurveTo(-.7, 0, -.56, .52, -.24, .5).bezierCurveTo(-.08, .5, 0, .36, 0, .28).bezierCurveTo(0, .36, .08, .5, .24, .5).bezierCurveTo(.56, .52, .7, 0, 0, -.45); return puff(s, .16, .13, m); },
+    gear: m => { const s = new Shape(), n = 9; for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * Math.PI * 2, r = i % 4 < 2 ? .54 : .4; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); const h = new Path(); h.absarc(0, 0, .18, 0, Math.PI * 2, true); s.holes.push(h); return puff(s, .14, .05, m); },
+    data: m => { const G = new Group(); [-.34, 0, .34].forEach((y, i) => { const c = new Mesh(new CylinderGeometry(.46, .46, .24, 48), i === 1 ? M.white : m); c.position.y = y; G.add(c); }); return G; },
+    cal: m => { const G = new Group(); G.add(puff(rr(.9, .86, .14), .1, .06, M.white)); const t = puff(rr(.92, .24, .1), .12, .06, m); t.position.y = .34; G.add(t); for (let i = 0; i < 9; i++) { const d = new Mesh(new SphereGeometry(.062, 16, 12), i === 4 ? M.lime : m); d.position.set((i % 3 - 1) * .25, .08 - (i / 3 | 0) * .2, .13); G.add(d); } return G; },
+    plane: m => { const s = new Shape(); s.moveTo(0, .72).bezierCurveTo(.12, .6, .1, .4, .1, .22).lineTo(.66, -.12).lineTo(.66, -.28).lineTo(.1, -.12).lineTo(.08, -.46).lineTo(.24, -.6).lineTo(.24, -.7).lineTo(0, -.62).lineTo(-.24, -.7).lineTo(-.24, -.6).lineTo(-.08, -.46).lineTo(-.1, -.12).lineTo(-.66, -.28).lineTo(-.66, -.12).lineTo(-.1, .22).bezierCurveTo(-.1, .4, -.12, .6, 0, .72); return puff(s, .07, .05, m); },
+    ball: m => new Mesh(new SphereGeometry(.3, 48, 32), m) };
+  function puffAt(s, m) { const e = new ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 5 }); e.translate(0, 0, -.06); return new Mesh(e, m); }
+  const sets = [
+    [['bubble', 'lime', -1.3, 1.3, .5, 1], ['bubble', 'white', 1.42, -.35, .7, .85], ['ball', 'lime', 1.25, 1.35, -.6, .8], ['ball', 'sky', -1.12, -1.4, .4, .7], ['heart', 'lime', 1.2, -1.3, .5, .55]],
+    [['tooth', 'blue', -1.4, .75, .4, 1.05], ['cursor', 'lime', 1.12, -.85, .9, 1.1], ['ball', 'lime', 1.3, 1.15, -.4, .7], ['tooth', 'white', -1.25, -1.05, .2, .65]],
+    [['bubble', 'blue', -1.2, 1.38, .5, .95], ['bubble', 'white', 1.4, .3, .4, .9], ['ball', 'ink', -1.15, -1.2, .5, .5], ['bubble', 'blue', 1.2, -1.15, .7, .6]],
+    [['ring', 'blue', -1.36, .5, .5, 1.1], ['ring', 'white', -1.12, -.02, .8, 1.1], ['data', 'blue', 1.38, -.6, .4, .95], ['ball', 'lime', 1.3, 1.1, .2, .65]],
+    [['data', 'lime', -1.5, 1.1, .3, .8]],
+    [['plane', 'blue', -1.4, .95, .6, 1.1], ['pin', 'lime', 1.36, .75, .5, 1], ['cal', 'blue', 1.34, -.85, .6, .95], ['ball', 'sky', -1.25, -.8, .3, .7]],
+    [['heart', 'blue', -1.15, 1.3, .6, 1], ['heart', 'white', 1.36, -.35, .5, .75], ['tooth', 'white', 1.3, 1.05, -.2, .7], ['ball', 'ink', -1.2, -.95, .5, .5]],
+    [['gear', 'lime', -1.42, .8, .5, 1.25], ['gear', 'white', -1.2, -.25, .8, .75], ['cursor', 'lime', 1.3, -.75, .7, .85], ['data', 'sky', 1.36, .8, .1, .75]],
+    [['bubble', 'lime', -1.4, 1, .5, 1], ['tooth', 'white', 1.4, .9, .3, .9], ['gear', 'white', -1.45, -.4, .6, .85], ['plane', 'lime', 1.35, -.2, .6, .85], ['heart', 'sky', -1.1, -1.3, .8, .7], ['pin', 'white', 1.15, -1.25, .8, .75]],
+  ].map((L, i) => L.map(([k, m, x, y, z, s], j) => { const o = P[k](M[m]); o.userData = { p: new Vector3(x, y, z), s, v: 0, a: 0, ph: i * 1.7 + j * 2.1, tilt: ((j * 37) % 10) / 10 * .7 - .35 }; sc.add(o); return o; }));
+  // 265 balls, a thousand records each
+  const N = 265, balls = new InstancedMesh(new SphereGeometry(.047, 14, 10), mat('#fff'), N), dm = new Object3D(), seeds = Array.from({ length: N }, () => { const a = Math.random() * 6.28, r = 1.1 + Math.random() * 1.25; return [Math.cos(a) * r, (Math.random() - .5) * 4, Math.sin(a) * r * .8, Math.random() * .8, Math.random() < .3]; }); for (let i = 0; i < N; i++) balls.setColorAt(i, new Color(seeds[i][4] ? '#FF7A9C' : '#C9D6FF')); sc.add(balls); const cA = new Color(), cB = new Color('#B4FF1A');
+
+  let vw, vh, half, mob; const size = () => { vw = innerWidth; vh = glc.clientHeight || innerHeight; mob = vw < 860; R.setPixelRatio(Math.min(devicePixelRatio, mob ? 1.75 : 2)); R.setSize(vw, vh, false); cam.aspect = vw / vh; cam.position.z = 2.3 / Math.tan(Math.PI / 12); cam.updateProjectionMatrix(); half = 2.3 * cam.aspect; measure(); };
+  let tops = []; const measure = () => tops = stops.map(e => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; });
+  const side = [1, -1, 1, -1, 1, -1, 1, -1, 1], pose = i => mob ? { x: 0, y: i ? -.32 : -.56, s: i ? .9 : .84, z: side[i] * -.05 } : { x: side[i] * Math.min(half * (i ? .52 : .64), i ? 2.75 : 3.1), y: i ? 0 : -.05, s: i ? 1.08 : 1.12, z: side[i] * -.09 };
+  const where = () => { const s = scrollY; let i = 0; while (i < tops.length - 1 && s >= tops[i + 1][0] - 2) i++; if (i === tops.length - 1) return i; return i + clamp((s - (tops[i + 1][0] - vh)) / vh); };
+  let p = 0, mx = 0, my = 0, tx = 0, ty = 0, spin = 0, spinV = 0, drag = 0, dr = 0, t0 = now(), born = 0, seenAt = 0; const ray = new Raycaster(), v2 = new Vector2(), v3 = new Vector3();
+  addEventListener('resize', size); new ResizeObserver(measure).observe(document.body); size();
+  const hit = e => { v2.set(e.clientX / vw * 2 - 1, -(e.clientY / vh) * 2 + 1); ray.setFromCamera(v2, cam); return ray.intersectObject(phone, true).length; };
+  addEventListener('pointermove', e => { tx = e.clientX / vw * 2 - 1; ty = e.clientY / vh * 2 - 1; if (drag) { dr += (e.clientX - drag) * .009; drag = e.clientX; } });
+  addEventListener('pointerdown', e => { if (e.target.closest('a,button,.solid')) return; if (hit(e)) { if (e.pointerType === 'mouse') { drag = e.clientX; document.body.classList.add('grab'); e.preventDefault(); } else spinV += 9; } });
+  addEventListener('pointerup', () => { if (drag) { spin += dr; dr = 0; drag = 0; document.body.classList.remove('grab'); } });
+  $$('.solid').forEach(() => 0);
+  function frame() { requestAnimationFrame(frame); const T = now(), dt = Math.min(.05, T - t0); t0 = T; if (document.hidden || !born) return;
+    const cover = stops[7].getBoundingClientRect().bottom < 0 && stops[8].getBoundingClientRect().top > vh; glc.style.visibility = cover ? 'hidden' : ''; if (cover) return;
+    const goal = where(); p = still ? goal : p + (goal - p) * (1 - Math.exp(-dt * 11)); if (Math.abs(goal - p) < .0005) p = goal; mx += (tx - mx) * dt * 5; my += (ty - my) * dt * 5;
+    const i = Math.floor(p), f = p - i, e = ease(f), a = pose(i), b = pose(Math.min(8, i + 1)), near = f < .5 ? i : i + 1;
+    if (near !== showing) { showing = near; S.at = T + (born && near === 0 && T - born < 2 ? .9 : 0); dirty = 1; }
+    if (dirty || T - S.at < 4.2) { paint(near, Math.max(0, T - S.at)); tex.needsUpdate = true; if (T - S.at > 4) dirty = 0; }
+    if (kick) { spinV += still ? 0 : 1.6; kick = 0; }
+    spin += spinV * dt; spinV *= Math.exp(-dt * 2.2); if (!drag) { const r = Math.round(spin / 6.2832) * 6.2832; spin += (r - spin) * (1 - Math.exp(-dt * (Math.abs(spinV) < 1.6 ? 5 : 0))); }
+    const k = still ? 1 : clamp((T - born) / 1.5), drop = 1 - (1 - k) ** 4, bob = still ? 0 : Math.sin(T * 1.3) * .045, tilt = side[near] * -.3;
+    phone.position.set(mix(a.x, b.x, e), mix(a.y, b.y, e) + bob + (1 - drop) * 5, Math.sin(f * Math.PI) * -1.4); phone.scale.setScalar(mix(a.s, b.s, e));
+    phone.rotation.set(-.04 + my * .14, (mob ? tilt * .5 : tilt) + mx * .28 + (still ? 0 : e * 6.2832) + spin + dr + (1 - drop) * 7, mix(a.z, b.z, e));
+    sets.forEach((L, n) => { const w = clamp(1.25 - Math.abs(p - n) * 2.4) * (n ? 1 : clamp((T - born - .7) * 1.6)), q = w <= 0 ? 0 : back(clamp(w)); L.forEach(o => { const u = o.userData; o.visible = q > .01; if (!o.visible) return; const r = 1 + (1 - clamp(w)) * 1.3, sp = mob ? .78 : 1.02;
+      o.position.set(phone.position.x + u.p.x * r * sp * (mob ? .93 : 1) + mx * u.p.z * .22, phone.position.y - bob + u.p.y * r * sp + (still ? 0 : Math.sin(T * 1.1 + u.ph) * .09) - my * u.p.z * .16, u.p.z);
+      v3.copy(o.position).project(cam); const d = Math.hypot((v3.x - tx) * cam.aspect, v3.y + ty); if (d < .22 && !still) u.v = Math.min(u.v + dt * 40, 9); u.a += u.v * dt; u.v *= Math.exp(-dt * 1.6);
+      o.scale.setScalar(u.s * q * (mob ? .66 : .92)); o.rotation.set(u.tilt + (still ? 0 : Math.sin(T * .8 + u.ph) * .16), (still ? u.tilt : Math.sin(T * .6 + u.ph) * .5) + u.a, u.tilt * .8); }); });
+    const wb = clamp(1.3 - Math.abs(p - 4) * 2.2); balls.visible = wb > .01; if (balls.visible) { const tt = near === 4 ? T - S.at : 0, m4 = phone.matrixWorld; phone.updateMatrixWorld(); for (let j = 0; j < N; j++) { const s = seeds[j], q = still ? 1 : ease(clamp((tt - .3 - s[3]) / 1.4)), c = j % 13, l = j / 13 | 0; v3.set((c - 6) * .1, .82 - l * .1, .17).applyMatrix4(m4); const o = T * .25 + j; dm.position.set(mix(phone.position.x + s[0] * (mob ? .7 : 1) + Math.sin(o) * .1, v3.x, q), mix(phone.position.y + s[1] * (mob ? .7 : 1) + Math.cos(o) * .1, v3.y, q), mix(s[2], v3.z, q)); dm.scale.setScalar(wb * (1 + (1 - q) * s[3]) * phone.scale.x); dm.updateMatrix(); balls.setMatrixAt(j, dm.matrix); balls.setColorAt(j, cA.set(s[4] ? '#FF7A9C' : '#C9D6FF').lerp(cB, q)); } balls.instanceMatrix.needsUpdate = true; balls.instanceColor.needsUpdate = true; }
+    R.render(sc, cam); }
+  window.birth = () => { born = now(); p = where(); }; frame();
+} else { cv.className = 'flatphone'; document.body.append(cv); let last = -1; const go = () => { let n = 0; stops.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .6) n = i; }); if (n !== last) { last = n; S.at = now(); } if (now() - S.at < 4.5) paint(n, now() - S.at); requestAnimationFrame(go); }; go(); window.birth = () => {}; }
+
+/* ---------- Page ---------- */
+$$('[data-act]').forEach(gr => $$('button', gr).forEach((b, i, all) => b.onclick = () => { const k = gr.dataset.act; if (k === 'from') { S.from = i; all.forEach(o => o.setAttribute('aria-pressed', o === b)); act('stage', (S.stage + 1) % 4); return; } if (k === 'shake') return act('shake', 1); all.forEach(o => o.setAttribute('aria-pressed', o === b)); act(k, +b.dataset.v || 0); }));
+const mq = $('#mq'); mq.append(...[...mq.children].map(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); return c; }));
+{ const t = $$('.tabs button'), pick = b => t.forEach(o => { const s = o === b; o.setAttribute('aria-selected', s); o.tabIndex = s ? 0 : -1; $('#' + o.getAttribute('aria-controls')).hidden = !s; }); t.forEach((b, i) => { b.onclick = () => pick(b); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = t[(i + d + t.length) % t.length]; pick(n); n.focus(); } }; }); }
+
+/* Opening count */
+(async () => { const L = $('.load'), n = $('.load b'); const ready = Promise.all([Promise.race([document.fonts.load('800 40px Archivo'), new Promise(r => setTimeout(r, 2500))]), new Promise(r => setTimeout(r, still ? 0 : 1100))]).catch(() => 0); let done = false; ready.then(() => done = true); let v = 0; await new Promise(r => { const iv = setInterval(() => { v = Math.min(done ? 100 : 94, v + (done ? 9 : 4)); n.textContent = v; if (v >= 100) { clearInterval(iv); r(); } }, 40); }); L.classList.add('out'); document.documentElement.classList.add('go'); dirty = 1; window.birth(); setTimeout(() => L.remove(), 900); })();

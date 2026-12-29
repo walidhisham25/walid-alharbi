@@ -2,4 +2,4 @@
 
 Live: https://walid-alharbi.vercel.app
 
-A static site in plain HTML, CSS and JavaScript. No framework, no build step, self-hosted fonts, deployed on Vercel.
+A static page with a 3D phone (Three.js) that shows each project as you scroll. Source is in `src/app.js`, bundled to `assets/app.js` with esbuild.
