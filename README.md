@@ -1,7 +1,5 @@
-# Walid Alharbi — Portfolio
-
-Personal portfolio of Walid Alharbi, Web & Digital Systems Developer (Istanbul).
+# Walid Alharbi, portfolio
 
 Live: https://walid-alharbi.vercel.app
 
-Single static page: HTML, CSS and vanilla JavaScript, light and dark modes, deployed on Vercel.
+A static site in plain HTML, CSS and JavaScript. No framework, no build step, self-hosted fonts, deployed on Vercel.
